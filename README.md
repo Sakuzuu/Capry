@@ -65,3 +65,11 @@ La barra lateral reúne Explorar, Guardados y Mis eventos, con una acción princ
 Los accesos personales y el botón Publicar conservan el destino al iniciar sesión. Solo se aceptan destinos internos conocidos. La lista pública de fiestas se carga independientemente del motor del mapa, para poder consultarla cuando WebGL o las teselas no estén disponibles.
 
 La verificación incluye `node --test tests/*.test.mjs`, TypeScript, compilación de producción y revisión de escritorio/móvil. `tests/cb1-rls.sql` comprueba propiedad, repetición idempotente, aislamiento entre cuentas, rechazo de usuarios anónimos y eliminación del guardado en una transacción revertida. Las dos migraciones CB1 ya están aplicadas al proyecto Capry; no repetirlas.
+
+## Configuración y navegación (CB2)
+
+Desde el perfil, Configuración permite guardar un nick de 2–24 caracteres y cambiar o quitar la foto. Ambos pertenecen a la cuenta; al guardar se actualiza también la cápsula. El nick no es un identificador único de acceso. Las fotos se ajustan y recortan a 256 × 256 en el navegador, se convierten a JPEG sin metadatos y se guardan en el bucket privado `capry-avatars`. El servidor limita el cuerpo, comprueba el formato y solo genera enlaces temporales para rutas del propietario. La foto anterior se retira después de guardar el perfil; un borrador fallido no sustituye la imagen actual.
+
+El perfil se almacena mediante Supabase Auth (`capry_nick`, `capry_avatar_path`); la imagen nunca se incluye en el JWT. RLS protege las lecturas, subidas y eliminaciones. La migración `capry_cb2_private_avatars` ya está aplicada. `tests/profile-rls.sql` verifica en una transacción revertida la propiedad, los directorios, el aislamiento entre cuentas y el rechazo de usuarios anónimos.
+
+El control junto a la barra permite ocultarla y recuperarla; en móvil está en la cabecera. La preferencia de visibilidad se recuerda en este dispositivo. Las secciones aparecen con una transición de 170 ms, el destino activo usa negrita y la preferencia de movimiento reducido desactiva las animaciones. Las rutas de revisión visual locales no forman parte de la publicación.

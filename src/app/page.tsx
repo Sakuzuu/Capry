@@ -11,7 +11,7 @@ export default async function HomePage() {
   const user = await getCurrentUser();
   return (
     <div className="site-shell">
-      <SiteHeader email={user?.email} displayName={typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : undefined} />
+      <SiteHeader user={user} />
       <main id="capry-content" tabIndex={-1}><span id="inicio" />
         <Hero />
         <MapSection canPublish={Boolean(user)} />

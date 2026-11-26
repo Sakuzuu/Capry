@@ -25,7 +25,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const user = !auth.error && auth.data.user && !auth.data.user.is_anonymous ? auth.data.user : null;
 
   return <div className="site-shell">
-    <SiteHeader email={user?.email} displayName={typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : undefined} />
+    <SiteHeader user={user} />
     <main id="capry-content" className="event-page-main" tabIndex={-1}>
       {/* Native navigation preserves the map anchor when returning across routes. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

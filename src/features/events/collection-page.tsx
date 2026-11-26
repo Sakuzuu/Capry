@@ -14,7 +14,7 @@ export async function CollectionPage({ kind }: { kind: "saved" | "mine" }) {
   if (!user) redirect(`/acceder?next=${encodeURIComponent(path)}`);
   let events: LiveEvent[] = [], failed = false;
   try { events = await readCollection(client, user.id, kind); } catch { failed = true; }
-  return <div className="site-shell"><SiteHeader email={user.email} displayName={typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : undefined} active={saved ? "saved" : "mine"} />
+  return <div className="site-shell"><SiteHeader user={user} active={saved ? "saved" : "mine"} />
     <main id="capry-content" className="collection-main" tabIndex={-1}>
       <div className="collection-heading"><div><p className="eyebrow">TU NOCHE, A TU MANERA</p><h1>{saved ? "Lo que te llama." : "Tus eventos."}</h1><p>{saved ? "Guarda las fiestas que te interesan y vuelve cuando quieras. Solo tú puedes ver esta lista." : "Las fiestas que publicaste, con sus fichas, enlaces y reportes actualizados."}</p></div>{!saved && <Link className="sidebar-publish" href="/?publicar=1#mapa"><Icon name="plus" />Publicar evento</Link>}</div>
       {failed ? <div className="collection-empty" role="alert"><Icon name="calendar" /><h2>No pudimos cargar tu lista.</h2><p>Tus datos siguen guardados. Vuelve a intentarlo.</p><a href={path} className="collection-action">Volver a cargar</a></div> : events.length ? <><p className="collection-count">{events.length} {events.length === 1 ? "fiesta" : "fiestas"}{events.length === 50 ? " · Las 50 más recientes" : ""}</p><div className="collection-grid">{events.map(event => <Link className="collection-card" key={event.id} href={`/evento/${event.id}`}>
