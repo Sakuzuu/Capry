@@ -50,7 +50,7 @@ h1, h2, h3, .hero-visual-bottom strong, .access-visual-bottom strong { font-weig
 
 /* Native dialogs provide focus containment, Escape handling and a top layer. */
 .capry-modal { position: fixed; inset: 0; max-width: calc(100vw - 32px); max-height: calc(100dvh - 40px); margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #ceb0f65c; border-radius: 25px; color: #f7f1fd; background: radial-gradient(ellipse at 100% 0,#5031673d,transparent 60%),#1a1622f5; box-shadow: 0 45px 120px #030106b3,0 0 80px #9e6cda14,inset 0 1px 0 #ffffff14; backdrop-filter: blur(30px); animation: capry-dialog-in .24s ease both; }
-.capry-modal::backdrop { background: #08060ec9; backdrop-filter: blur(9px); }
+.capry-modal::backdrop { background: #08060edb; }
 .modal-close { position: absolute; top: 22px; right: 22px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid #d8bdff36; border-radius: 50%; background: #c8a2ff09; color: #dfd0ef; font-size: 24px; font-weight: 400; cursor: pointer; transition: background .2s, border-color .2s; }
 .modal-close:hover { background: #c8a2ff22; border-color: #e6d1ff80; }
 .modal-close:disabled { opacity: .4; cursor: wait; }

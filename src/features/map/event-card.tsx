@@ -22,7 +22,8 @@ export function EventCard({ initialEvent, canInteract, onClose, onUpdate }: {
 }) {
   const isPreview = Boolean(onClose);
   const allowResponses = canInteract && !isPreview;
-  const [event, setEvent] = useState(initialEvent);
+  const [updatedEvent, setEvent] = useState(initialEvent);
+  const event = isPreview ? initialEvent : updatedEvent;
   const [mine, setMine] = useState<Mine>(null);
   const [loadingMine, setLoadingMine] = useState(allowResponses);
   const [busy, setBusy] = useState(false);
@@ -31,6 +32,9 @@ export function EventCard({ initialEvent, canInteract, onClose, onUpdate }: {
   const [showQr, setShowQr] = useState(false);
 
   useEffect(() => {
+    // Previews already have fresh public data from the viewport request. Only
+    // the interactive detail page needs an extra read for the account's response.
+    if (!allowResponses) return;
     const controller = new AbortController();
     void fetch(`/api/events/${initialEvent.id}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {

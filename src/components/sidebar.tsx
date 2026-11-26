@@ -13,8 +13,6 @@ export function Sidebar({ email, nick, avatarUrl, accountId, active = "explore",
   }, []);
   useEffect(() => {
     document.documentElement.dataset.caprySidebar = hidden ? "hidden" : "visible";
-    const timer = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 220);
-    return () => window.clearTimeout(timer);
   }, [hidden]);
   function toggle() {
     const next = !hidden; setHidden(next);

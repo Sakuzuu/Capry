@@ -5,13 +5,14 @@
 .site-shell #capry-content { animation: capry-view-in .17s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes capry-view-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .capry-sidebar { transition: transform .2s ease,opacity .18s,visibility .2s; }
-.site-shell { transition: padding-left .2s ease; }
+/* Resize content once; animate the navigation using composited transforms. */
+.site-shell { transition: none; }
 .capry-sidebar-toggle,.capry-mobile-toggle { display: grid; place-items: center; width: 34px; height: 36px; padding: 0; border: 1px solid #bc93e147; border-radius: 11px; background: #251b30ed; color: #d6b8f1; cursor: pointer; box-shadow: 0 3px 15px #0904101a; }
-.capry-sidebar-toggle { position: fixed; z-index: 122; left: calc(var(--sidebar-width) - 17px); top: 34px; transition: left .2s ease,background .18s; }
+.capry-sidebar-toggle { position: fixed; z-index: 122; left: calc(var(--sidebar-width) - 17px); top: 34px; transition: transform .2s ease,background .18s; }
 .capry-sidebar-toggle:hover,.capry-mobile-toggle:hover { background: #483057; }.capry-sidebar-toggle .capry-icon,.capry-mobile-toggle .capry-icon { width: 18px; height: 18px; }
 :root[data-capry-sidebar="hidden"] .capry-sidebar { transform: translateX(-100%); opacity: 0; visibility: hidden; pointer-events: none; }
 :root[data-capry-sidebar="hidden"] .site-shell { padding-left: 0; }
-:root[data-capry-sidebar="hidden"] .capry-sidebar-toggle { left: 18px; }
+:root[data-capry-sidebar="hidden"] .capry-sidebar-toggle { transform: translateX(calc(35px - var(--sidebar-width))); }
 :root[data-capry-sidebar="hidden"] .capry-skip { left: 18px; }
 .capry-sidebar-toggle:focus-visible,.capry-mobile-toggle:focus-visible,.settings-main :focus-visible { outline: 2px solid #d7b5ff; outline-offset: 4px; }
 .settings-main { max-width: 1030px; min-height: calc(100dvh - 100px); padding: 67px clamp(26px,4.3vw,74px) 75px; }

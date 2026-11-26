@@ -20,7 +20,7 @@ export function LocationPicker({ point, onPick }: { point: Coordinates | null; o
     void import("maplibre-gl").then((lib) => {
       if (disposed || !container.current) return;
       lib.setWorkerUrl("/maplibre-gl-worker.mjs");
-      map = new lib.Map({ container: container.current, style: "https://tiles.openfreemap.org/styles/dark", center: toMapLngLat(initialPoint.current ?? quitoCenter), zoom: 13 });
+      map = new lib.Map({ container: container.current, style: "https://tiles.openfreemap.org/styles/dark", center: toMapLngLat(initialPoint.current ?? quitoCenter), zoom: 13, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5) });
       mapRef.current = map;
       map.addControl(new lib.NavigationControl({ showCompass: false }), "top-right");
       map.once("load", () => { if (map) applyCapryMapTheme(map); });

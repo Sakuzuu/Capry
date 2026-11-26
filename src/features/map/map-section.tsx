@@ -8,8 +8,9 @@ import { applyCapryMapTheme } from "./map-theme";
 import { eventName, eventSchedule, markerLevel, quitoCenter, type LiveEvent } from "./live-event";
 import { EventCard } from "./event-card";
 import { Icon } from "@/components/icon";
-import { createEventMarker } from "./map-marker";
-import { PublishForm } from "./publish-form";
+import { createEventMarker, updateEventMarker } from "./map-marker";
+import { PublishDialog } from "./publish-dialog";
+import { createViewportLoader, reconcileMarkers, sameEvents, viewportQuery } from "./map-updates";
 import type { Coordinates } from "./coordinates";
 
 const mapStyle = "https://tiles.openfreemap.org/styles/dark";
@@ -17,14 +18,14 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markerClassRef = useRef<typeof import("maplibre-gl").Marker | null>(null);
-  const markersRef = useRef<Map<string, Marker>>(new Map());
+  const markersRef = useRef<Map<string, { event: LiveEvent; marker: Marker }>>(new Map());
   const selectedIdRef = useRef<string | null>(null);
-  const requestRef = useRef<AbortController | null>(null);
   const reloadEventsRef = useRef<(() => void) | null>(null);
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [mapError, setMapError] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   const [eventsError, setEventsError] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const selectedEvent = events.find((event) => event.id === selectedId);
@@ -43,32 +44,23 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
 
   useEffect(() => {
     let disposed = false;
+    let started = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let frame = 0;
+    let visibility: IntersectionObserver | undefined;
+    let size: ResizeObserver | undefined;
     const markers = markersRef.current;
-    async function loadEvents(map?: MapLibreMap) {
-      requestRef.current?.abort();
-      const controller = new AbortController();
-      requestRef.current = controller;
-      const bounds = map?.getBounds();
-      const params = new URLSearchParams({
-        west: String(bounds?.getWest() ?? -78.65), south: String(bounds?.getSouth() ?? -0.45),
-        east: String(bounds?.getEast() ?? -78.3), north: String(bounds?.getNorth() ?? 0.05),
-      });
-      setLoading(true);
-      try {
-        const response = await fetch(`/api/events?${params}`, { signal: controller.signal, cache: "no-store" });
+    const loader = createViewportLoader<LiveEvent[]>({
+      async request(query, signal) {
+        const response = await fetch(`/api/events?${query}`, { signal, cache: "no-store" });
         if (!response.ok) throw new Error("Events unavailable");
-        const data: LiveEvent[] = await response.json();
-        if (!disposed && !controller.signal.aborted) {
-          setEvents(data);
-          setEventsError(false);
-        }
-      } catch {
-        if (!disposed && !controller.signal.aborted) setEventsError(true);
-      } finally {
-        if (!disposed && !controller.signal.aborted) setLoading(false);
-      }
-    }
+        return response.json();
+      },
+      commit(data) { setEvents(previous => sameEvents(previous, data) ? previous : data); },
+      onError: setEventsError,
+      onLoading: setLoading,
+    });
+    const loadEvents = (map?: MapLibreMap, force = false) => loader.load(viewportQuery(map?.getBounds()), force);
     async function mountMap() {
       const maplibre = await import("maplibre-gl");
       if (disposed || !containerRef.current) return;
@@ -77,24 +69,48 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
       const map = new maplibre.Map({
         container: containerRef.current, style: mapStyle,
         center: toMapLngLat(quitoCenter), zoom: 12,
+        // Bound the canvas work on Retina/high-DPI screens without changing size.
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
       });
       mapRef.current = map;
-      reloadEventsRef.current = () => { void loadEvents(map); };
+      setMapReady(true);
       map.scrollZoom.disable();
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
       map.once("load", () => { setMapError(false); applyCapryMapTheme(map); void loadEvents(map); });
       map.on("moveend", () => { clearTimeout(timer); timer = setTimeout(() => void loadEvents(map), 250); });
       map.on("error", () => { if (!map.loaded()) setMapError(true); });
+      if (typeof ResizeObserver !== "undefined") {
+        size = new ResizeObserver(() => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => { if (!disposed) map.resize(); });
+        });
+        size.observe(containerRef.current);
+      }
     }
     // The public list remains usable even without WebGL or external map tiles.
-    reloadEventsRef.current = () => { void loadEvents(mapRef.current ?? undefined); };
+    reloadEventsRef.current = () => { void loadEvents(mapRef.current ?? undefined, true); };
     void loadEvents();
-    void mountMap().catch(() => { if (!disposed) setMapError(true); });
+    const startMap = () => {
+      if (started || disposed) return;
+      started = true;
+      visibility?.disconnect();
+      void mountMap().catch(() => { if (!disposed) setMapError(true); });
+    };
+    if (typeof IntersectionObserver !== "undefined" && containerRef.current) {
+      visibility = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) startMap();
+      });
+      visibility.observe(containerRef.current);
+    } else startMap();
     return () => {
       disposed = true;
       clearTimeout(timer);
-      requestRef.current?.abort();
+      cancelAnimationFrame(frame);
+      visibility?.disconnect();
+      size?.disconnect();
+      loader.dispose();
       reloadEventsRef.current = null;
+      for (const { marker } of markers.values()) marker.remove();
       markers.clear();
       mapRef.current?.remove();
       mapRef.current = null;
@@ -105,23 +121,26 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
     const map = mapRef.current;
     const MarkerClass = markerClassRef.current;
     if (!map || !MarkerClass) return;
-    for (const marker of markersRef.current.values()) marker.remove();
-    markersRef.current.clear();
-    for (const event of events) {
-      const element = createEventMarker(event, event.id === selectedIdRef.current, () => setSelectedId(event.id));
-      const marker = new MarkerClass({ element, anchor: "center" })
-        .setLngLat(toMapLngLat(event)).addTo(map);
-      markersRef.current.set(event.id, marker);
-    }
-  }, [events]);
+    reconcileMarkers(markersRef.current, events, {
+      create(event) {
+        const element = createEventMarker(event, event.id === selectedIdRef.current, () => setSelectedId(event.id));
+        return new MarkerClass({ element, anchor: "center" }).setLngLat(toMapLngLat(event)).addTo(map);
+      },
+      update(marker, event, previous) {
+        if (event.latitude !== previous.latitude || event.longitude !== previous.longitude) marker.setLngLat(toMapLngLat(event));
+        updateEventMarker(marker.getElement(), event);
+      },
+      remove(marker) { marker.remove(); },
+    });
+  }, [events, mapReady]);
 
   useEffect(() => {
     selectedIdRef.current = selectedId;
-    for (const [id, marker] of markersRef.current) {
+    for (const [id, { marker }] of markersRef.current) {
       marker.getElement()?.classList.toggle("is-selected", id === selectedId);
       marker.getElement()?.setAttribute("aria-pressed", String(id === selectedId));
     }
-  }, [selectedId, events]);
+  }, [selectedId, events, mapReady]);
 
   function selectEvent(event: LiveEvent) {
     setSelectedId(event.id);
@@ -178,7 +197,7 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
           </div>
         </aside>
       </div>
-      {publishing && <PublishForm onDone={finishPublishing} onClose={() => setPublishing(false)} />}
+      {publishing && <PublishDialog onDone={finishPublishing} onClose={() => setPublishing(false)} />}
     </section>
   );
 }

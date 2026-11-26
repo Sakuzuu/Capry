@@ -23,3 +23,9 @@ export function createEventMarker(event: LiveEvent, selected: boolean, onSelect:
   button.addEventListener("click", (click) => { click.stopPropagation(); onSelect(); });
   return button;
 }
+
+export function updateEventMarker(button: HTMLElement, event: LiveEvent) {
+  button.classList.remove("level-low", "level-medium", "level-full", "level-none");
+  button.classList.add(`level-${markerLevel(event)}`);
+  button.setAttribute("aria-label", `Ver ${eventName(event)}`);
+}
