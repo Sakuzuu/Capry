@@ -25,18 +25,18 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const user = !auth.error && auth.data.user && !auth.data.user.is_anonymous ? auth.data.user : null;
 
   return <div className="site-shell">
-    <SiteHeader email={user?.email} />
-    <main className="event-page-main">
+    <SiteHeader email={user?.email} displayName={typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : undefined} />
+    <main id="capry-content" className="event-page-main" tabIndex={-1}>
       {/* Native navigation preserves the map anchor when returning across routes. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a className="event-back" href="/#mapa"><Icon name="arrow-left" />Volver al mapa</a>
+      <a className="event-back" href="/#mapa">Volver al mapa</a>
       <div className="event-page-layout">
         <div className="event-page-intro">
           <p className="eyebrow">Fiestas en Quito</p>
           <h1>La ficha de la fiesta.</h1>
           <p>Consulta el horario, la asistencia prevista y el aforo. Este enlace sigue disponible cuando la fiesta deja de aparecer en el mapa activo.</p>
         </div>
-        <EventCard initialEvent={event} canInteract={Boolean(user)} />
+        <EventCard key={event.id} initialEvent={event} canInteract={Boolean(user)} />
       </div>
     </main>
     <SiteFooter />

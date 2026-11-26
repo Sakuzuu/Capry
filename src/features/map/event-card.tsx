@@ -5,6 +5,7 @@ import Link from "next/link";
 import { crowdLabel, eventName, eventSchedule, plannedLevel, type CrowdLevel, type LiveEvent } from "./live-event";
 
 import { Icon } from "@/components/icon";
+import { SaveEvent } from "@/features/events/save-event";
 import { EventQr } from "@/features/events/event-qr";
 
 type Mine = { planned: boolean; crowdLevel: CrowdLevel | null } | null;
@@ -115,10 +116,11 @@ export function EventCard({ initialEvent, canInteract, onClose, onUpdate }: {
           onClick={() => void respond({ action: "remove_crowd" })}>Retirar mi reporte</button>}
         {busy && <p className="event-response-status" role="status">Guardando respuesta…</p>}
       </div> : !canInteract && canRespond ? <Link className="event-login-link" href="/acceder">Inicia sesión para participar</Link> : null)}
+      {!isPreview && <SaveEvent id={event.id} canSave={canInteract} />}
       {error && <p className="event-response-error" role="alert">{error}</p>}
       <div className="event-share-actions">
-        {isPreview ? <Link className="event-preview-link" href={`/evento/${event.id}`}>Ver ficha y enlace <Icon name="arrow-up-right" /></Link> : <>
-          <button type="button" onClick={() => setShowQr(true)}>Ver QR <Icon name="arrow-up-right" /></button>
+        {isPreview ? <Link className="event-preview-link" href={`/evento/${event.id}`}>Ver ficha y enlace</Link> : <>
+          <button type="button" onClick={() => setShowQr(true)}>Ver QR</button>
           <button type="button" onClick={() => void copyLink()}>{copied ? "Enlace copiado" : "Copiar enlace"}</button>
         </>}
       </div>

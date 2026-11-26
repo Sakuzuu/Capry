@@ -55,3 +55,13 @@ En «Está ocurriendo» solo se introduce el fin opcional; el servidor registra 
 El día de fin se puede seleccionar antes de escribir la hora. Esa preferencia se conserva en el formulario; si no hay hora de fin, se guarda `end_time = null` y `end_day_offset = 0`. Un fin definido después de medianoche conserva explícitamente el desplazamiento de un día. El resumen indica la fecha de fin y la validación impide avanzar con horarios incompletos o inválidos.
 
 Las candidatas en curso que empezaron un día anterior también se revisan en el servidor dentro de 250 metros. Confirmar una existente conserva su horario original; no reemplaza sus datos con el inicio automático del nuevo formulario.
+
+## Espacio personal (CB1)
+
+La barra lateral reúne Explorar, Guardados y Mis eventos, con una acción principal para publicar. En móvil, los tres destinos pasan a la navegación inferior. La cápsula del perfil está en la esquina superior izquierda: fondo claro, avatar lavanda, nombre y chevrón. El desplegable abre hacia abajo con transición de tamaño, desplazamiento y opacidad, cierra con Escape o al pulsar fuera y respeta movimiento reducido. Sin sesión ofrece entrar o crear cuenta; con sesión muestra los accesos personales y el cierre de sesión.
+
+«Guardar fiesta» aparece en la ficha completa de un evento. Los guardados se sincronizan en Supabase y solo los puede leer o cambiar su propietario. Mis eventos consulta los identificadores de las publicaciones de la sesión mediante `my_event_ids`, sin exponer identificadores de otras cuentas ni dar acceso directo a la tabla de eventos. Las colecciones muestran las últimas 50 fichas disponibles y distinguen una lista vacía de un error de conexión.
+
+Los accesos personales y el botón Publicar conservan el destino al iniciar sesión. Solo se aceptan destinos internos conocidos. La lista pública de fiestas se carga independientemente del motor del mapa, para poder consultarla cuando WebGL o las teselas no estén disponibles.
+
+La verificación incluye `node --test tests/*.test.mjs`, TypeScript, compilación de producción y revisión de escritorio/móvil. `tests/cb1-rls.sql` comprueba propiedad, repetición idempotente, aislamiento entre cuentas, rechazo de usuarios anónimos y eliminación del guardado en una transacción revertida. Las dos migraciones CB1 ya están aplicadas al proyecto Capry; no repetirlas.

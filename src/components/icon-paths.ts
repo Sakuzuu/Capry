@@ -1,4 +1,8 @@
 export const iconPaths = {
+  bookmark: ["M6 3h12v18l-6-4-6 4V3Z"],
+  plus: ["M12 5v14", "M5 12h14"],
+  user: ["M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z", "M4 21v-2a8 8 0 0 1 16 0v2"],
+  pin: ["M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z", "M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"],
   "arrow-up-right": ["M6 18 18 6", "M6 6h12v12"],
   "arrow-right": ["M4 12h16", "m13 5 7 7-7 7"],
   "arrow-left": ["M20 12H4", "m11 5-7 7 7 7"],

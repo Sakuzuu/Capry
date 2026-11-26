@@ -8,6 +8,7 @@ import "./polish.css";
 import "./refinement.css";
 import "./map-experience.css";
 import "./publication.css";
+import "./sidebar.css";
 
 export const metadata: Metadata = {
   title: "Capry | Fiestas en Quito",

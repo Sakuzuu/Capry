@@ -30,17 +30,29 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
   const selectedEvent = events.find((event) => event.id === selectedId);
 
   useEffect(() => {
+    if (!canPublish) return;
+    const open = () => setPublishing(true);
+    window.addEventListener("capry:publish", open);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("publicar") === "1") {
+      setPublishing(true); url.searchParams.delete("publicar");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
+    return () => window.removeEventListener("capry:publish", open);
+  }, [canPublish]);
+
+  useEffect(() => {
     let disposed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const markers = markersRef.current;
-    async function loadEvents(map: MapLibreMap) {
+    async function loadEvents(map?: MapLibreMap) {
       requestRef.current?.abort();
       const controller = new AbortController();
       requestRef.current = controller;
-      const bounds = map.getBounds();
+      const bounds = map?.getBounds();
       const params = new URLSearchParams({
-        west: String(bounds.getWest()), south: String(bounds.getSouth()),
-        east: String(bounds.getEast()), north: String(bounds.getNorth()),
+        west: String(bounds?.getWest() ?? -78.65), south: String(bounds?.getSouth() ?? -0.45),
+        east: String(bounds?.getEast() ?? -78.3), north: String(bounds?.getNorth() ?? 0.05),
       });
       setLoading(true);
       try {
@@ -70,10 +82,13 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
       reloadEventsRef.current = () => { void loadEvents(map); };
       map.scrollZoom.disable();
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-      map.once("load", () => { applyCapryMapTheme(map); void loadEvents(map); });
+      map.once("load", () => { setMapError(false); applyCapryMapTheme(map); void loadEvents(map); });
       map.on("moveend", () => { clearTimeout(timer); timer = setTimeout(() => void loadEvents(map), 250); });
       map.on("error", () => { if (!map.loaded()) setMapError(true); });
     }
+    // The public list remains usable even without WebGL or external map tiles.
+    reloadEventsRef.current = () => { void loadEvents(mapRef.current ?? undefined); };
+    void loadEvents();
     void mountMap().catch(() => { if (!disposed) setMapError(true); });
     return () => {
       disposed = true;
@@ -122,7 +137,7 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
 
   return (
     <section className="map-section" id="mapa" aria-labelledby="map-title">
-      <SectionHeading eyebrow="Explora la ciudad" id="map-title" title="El mapa de las fiestas" accessory={canPublish ? <button className="publish-open" type="button" onClick={() => setPublishing(true)}>Publicar una fiesta</button> : <a className="publish-open" href="/acceder">Inicia sesión para publicar</a>} />
+      <SectionHeading eyebrow="Explora la ciudad" id="map-title" title="El mapa de las fiestas" />
       <p className="map-intro">Descubre fiestas visibles en Quito según la zona del mapa. Si encuentras una fiesta cercana, podrás confirmar si es la misma o publicar una distinta.</p>
       <div className="map-experience">
         <div className="map-panel">
@@ -132,15 +147,15 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
             <span className="map-panel-label-copy"><strong>Quito, Ecuador</strong><span>Mapa colaborativo</span></span>
           </div>
           {mapError && <p className="map-error">El mapa no pudo cargarse. Puedes explorar los eventos desde la lista.</p>}
-          {eventsError && <p className="map-error">No se pudieron cargar los eventos. Mueve el mapa para reintentar.</p>}
+          {eventsError && <p className="map-error" role="status">No se pudieron cargar los eventos. <button className="map-retry" type="button" onClick={() => reloadEventsRef.current?.()}>Volver a intentar</button></p>}
           {selectedEvent ? <EventCard key={selectedEvent.id} initialEvent={selectedEvent} canInteract={canPublish} onClose={() => setSelectedId(null)} onUpdate={() => reloadEventsRef.current?.()} /> :
-            <p className="map-hint">{loading ? "Buscando fiestas…" : events.length ? "Selecciona una fiesta del mapa o la lista" : "Aún no hay fiestas visibles en esta zona"}</p>}
+            <p className="map-hint">{loading ? "Buscando fiestas…" : eventsError ? "La lista no está disponible. Vuelve a intentarlo." : events.length ? "Selecciona una fiesta del mapa o la lista" : "Aún no hay fiestas visibles en esta zona"}</p>}
         </div>
         <aside className="map-list" aria-label="Lista de fiestas visibles">
           <div className="map-list-heading"><div><span>EN ESTA ZONA</span><h3>Explora las fiestas</h3></div><span className="map-list-count" aria-live="polite">{loading ? "Buscando…" : `${events.length} ${events.length === 1 ? "fiesta" : "fiestas"}`}</span></div>
           <div className="map-list-items">
             {loading && !events.length && <div className="map-list-loading" aria-hidden="true"><span /><span /></div>}
-            {!loading && !events.length && <div className="map-list-empty"><span className="map-list-empty-symbol" aria-hidden="true"><Icon name="map" /></span><strong>La pista está abierta.</strong><p>No hay fiestas visibles aquí por ahora. Mueve el mapa para explorar otra zona.</p></div>}
+            {!loading && !events.length && (eventsError ? <div className="map-list-empty"><span className="map-list-empty-symbol" aria-hidden="true"><Icon name="map" /></span><strong>No pudimos cargar las fiestas.</strong><p>Vuelve a consultar la lista.</p><button className="map-retry" type="button" onClick={() => reloadEventsRef.current?.()}>Volver a intentar</button></div> : <div className="map-list-empty"><span className="map-list-empty-symbol" aria-hidden="true"><Icon name="map" /></span><strong>La pista está abierta.</strong><p>{mapError ? "No hay fiestas visibles en Quito por ahora." : "No hay fiestas visibles aquí por ahora. Mueve el mapa para explorar otra zona."}</p></div>)}
             {events.map((event) => (
               <button className={`map-list-item${event.id === selectedId ? " is-selected" : ""}`} type="button" key={event.id} onClick={() => selectEvent(event)} aria-pressed={event.id === selectedId}>
                 <span className="map-list-cover" aria-hidden="true">
@@ -153,7 +168,7 @@ export function MapSection({ canPublish }: { canPublish: boolean }) {
                   <span>{eventSchedule(event)}</span>
                   <span className="map-list-state"><i className={`map-list-dot level-${markerLevel(event)}`} aria-hidden="true" />{event.status === "planned" ? "Próximamente" : "En curso"}</span>
                 </span>
-                <Icon name="arrow-up-right" className="map-list-arrow" />
+                <Icon name="chevron-right" className="map-list-arrow" />
               </button>
             ))}
           </div>

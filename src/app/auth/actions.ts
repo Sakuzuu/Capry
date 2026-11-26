@@ -1,5 +1,6 @@
 "use server";
 
+import { safeReturnTo } from "@/lib/auth/return-to";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,17 +17,19 @@ function credentials(formData: FormData) {
 
 export async function signIn(formData: FormData) {
   const input = credentials(formData);
-  if (!input) redirect("/acceder?error=datos");
+  const next = safeReturnTo(formData.get("next"));
+  if (!input) redirect(`/acceder?error=datos&next=${encodeURIComponent(next)}`);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(input);
-  if (error) redirect("/acceder?error=acceso");
-  redirect("/");
+  if (error) redirect(`/acceder?error=acceso&next=${encodeURIComponent(next)}`);
+  redirect(next);
 }
 
 export async function signUp(formData: FormData) {
   const input = credentials(formData);
-  if (!input) redirect("/acceder?modo=registro&error=datos");
+  const next = safeReturnTo(formData.get("next"));
+  if (!input) redirect(`/acceder?modo=registro&error=datos&next=${encodeURIComponent(next)}`);
 
   const supabase = await createClient();
   const appUrl = process.env.APP_URL;
@@ -34,8 +37,8 @@ export async function signUp(formData: FormData) {
     ...input,
     options: appUrl ? { emailRedirectTo: new URL("/auth/callback", appUrl).toString() } : undefined,
   });
-  if (error) redirect("/acceder?modo=registro&error=registro");
-  if (data.session) redirect("/");
+  if (error) redirect(`/acceder?modo=registro&error=registro&next=${encodeURIComponent(next)}`);
+  if (data.session) redirect(next);
   redirect("/acceder?mensaje=correo");
 }
 
