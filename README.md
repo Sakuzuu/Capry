@@ -58,7 +58,7 @@ Las candidatas en curso que empezaron un día anterior también se revisan en el
 
 ## Espacio personal (CB1)
 
-La barra lateral reúne Explorar, Guardados y Mis eventos, con una acción principal para publicar. En móvil, los tres destinos pasan a la navegación inferior. La cápsula del perfil está en la esquina superior izquierda: fondo claro, avatar lavanda, nombre y chevrón. El desplegable abre hacia abajo con transición de tamaño, desplazamiento y opacidad, cierra con Escape o al pulsar fuera y respeta movimiento reducido. Sin sesión ofrece entrar o crear cuenta; con sesión muestra los accesos personales y el cierre de sesión.
+La barra lateral reúne Explorar, Guardados y Mis eventos, con una acción principal para publicar. En móvil, los tres destinos pasan a la navegación inferior. La cápsula del perfil está en la esquina superior derecha, con una altura compacta de 44–46 px: superficie morada translúcida, avatar lavanda, nombre y chevrón. El desplegable abre hacia abajo con transición de tamaño, desplazamiento y opacidad, cierra con Escape o al pulsar fuera y respeta movimiento reducido. Sin sesión ofrece entrar o crear cuenta; con sesión muestra los accesos personales y el cierre de sesión.
 
 «Guardar fiesta» aparece en la ficha completa de un evento. Los guardados se sincronizan en Supabase y solo los puede leer o cambiar su propietario. Mis eventos consulta los identificadores de las publicaciones de la sesión mediante `my_event_ids`, sin exponer identificadores de otras cuentas ni dar acceso directo a la tabla de eventos. Las colecciones muestran las últimas 50 fichas disponibles y distinguen una lista vacía de un error de conexión.
 
