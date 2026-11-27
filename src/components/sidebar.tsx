@@ -1,12 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useEffect, useState, type ReactNode, type MouseEvent } from "react";
 import { Icon } from "./icon";
 import { ProfileCapsule } from "./profile-capsule";
 
-export type SidebarDestination = "explore" | "saved" | "mine" | "settings";
-export function Sidebar({ email, nick, avatarUrl, accountId, active = "explore", signOutControl }: { email?: string; nick?: string; avatarUrl?: string | null; accountId?: string; active?: SidebarDestination; signOutControl?: ReactNode }) {
+function NavigationHint() {
+  const { pending } = useLinkStatus();
+  return <span className={`nav-progress${pending ? " is-pending" : ""}`} aria-hidden="true" />;
+}
+
+export type SidebarDestination = "home" | "saved" | "mine" | "settings";
+export function Sidebar({ email, nick, avatarUrl, accountId, active = "home", signOutControl }: { email?: string; nick?: string; avatarUrl?: string | null; accountId?: string; active?: SidebarDestination; signOutControl?: ReactNode }) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     try { setHidden(localStorage.getItem("capry:sidebar-hidden") === "1"); } catch { /* optional preference */ }
@@ -27,6 +32,13 @@ export function Sidebar({ email, nick, avatarUrl, accountId, active = "explore",
       document.getElementById("mapa")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
   }
+  function home(event: MouseEvent<HTMLAnchorElement>) {
+    if (window.location.pathname === "/" && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      window.history.replaceState(window.history.state, "", "/");
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }
+  }
   const brand = <><span className="brand-mark" aria-hidden="true">C</span><span>capry<span className="brand-dot">.</span></span></>;
   return <>
     <a className="capry-skip" href="#capry-content">Ir al contenido</a>
@@ -35,9 +47,9 @@ export function Sidebar({ email, nick, avatarUrl, accountId, active = "explore",
       <Link className="brand sidebar-brand" href="/" aria-label="Capry, ir al inicio">{brand}</Link>
       <div className="sidebar-navigation"><span className="sidebar-kicker">DESCUBRE TU NOCHE</span>
         <nav className="sidebar-links" aria-label="Navegación principal">
-          <Link href="/#mapa" aria-current={active === "explore" ? "page" : undefined}><Icon name="map" /><span>Explorar</span></Link>
-          <Link href="/guardados" aria-current={active === "saved" ? "page" : undefined}><Icon name="bookmark" /><span>Guardados</span></Link>
-          <Link href="/mis-eventos" aria-current={active === "mine" ? "page" : undefined}><Icon name="calendar" /><span>Mis eventos</span></Link>
+          <Link href="/" scroll onClick={home} aria-current={active === "home" ? "page" : undefined}><Icon name="home" /><span>Inicio</span><NavigationHint /></Link>
+          <Link href="/guardados" prefetch={false} aria-current={active === "saved" ? "page" : undefined}><Icon name="bookmark" /><span>Guardados</span><NavigationHint /></Link>
+          <Link href="/mis-eventos" prefetch={false} aria-current={active === "mine" ? "page" : undefined}><Icon name="calendar" /><span>Mis eventos</span><NavigationHint /></Link>
         </nav>
         <Link className="sidebar-publish" href={publishHref} onClick={publish}><Icon name="plus" /><span>Publicar evento</span></Link>
       </div>

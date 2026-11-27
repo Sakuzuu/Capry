@@ -10,6 +10,7 @@ import "./map-experience.css";
 import "./publication.css";
 import "./sidebar.css";
 import "./settings.css";
+import "./collections.css";
 
 export const metadata: Metadata = {
   title: "Capry | Fiestas en Quito",

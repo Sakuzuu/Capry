@@ -1,0 +1,15 @@
+/* Keep large collections inexpensive without hiding keyboard/search targets. */
+.collection-card { content-visibility: auto; contain-intrinsic-block-size: auto 430px; }
+.collection-skeleton { min-height: 370px; border: 1px solid #c39fed1c; border-radius: 22px; overflow: hidden; background: #261d302e; }
+.collection-skeleton > span { display: block; aspect-ratio: 1.3; background: linear-gradient(120deg,#76518c1c,#b18bd40d); }
+.collection-skeleton i { display: block; height: 14px; margin: 24px 23px; width: 64%; border-radius: 5px; background: #b18bd415; }
+.collection-skeleton i:last-child { width: 43%; }
+.collection-more { text-align: center; margin-top: 33px; }
+.collection-more p { color: #ae9cbe; font-size: 13px; margin-top: 12px; }
+.collection-action { font: inherit; font-size: 14px; cursor: pointer; }
+.collection-action:disabled { opacity: .65; cursor: wait; }
+.collection-load-error { margin-top: 24px; padding: 22px; border: 1px solid #d4a0b32b; border-radius: 16px; background: #a9788910; }
+.collection-load-error p { color: #ead0db; font-size: 14px; line-height: 1.7; margin: 0; }
+.nav-progress { display: block; flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: #dec4fc; opacity: 0; }
+.nav-progress.is-pending { opacity: .85; transition: opacity .15s .1s; }
+@media(max-width:700px) { .sidebar-links a { position: relative; }.nav-progress { position: absolute; right: 11px; top: 11px; }.collection-skeleton { min-height: 355px; }.collection-skeleton > span { aspect-ratio: 1.5; } }

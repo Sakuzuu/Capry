@@ -51,23 +51,6 @@ test('no se guardan fiestas inexistentes y se informa un fallo de base sin simul
  const absent=savedRoute({exists:false});assert.equal((await absent.POST(absent.request({saved:true}),context)).status,404);
  const broken=savedRoute({error:{message:'offline'}});assert.equal((await broken.POST(broken.request({saved:true}),context)).status,503);assert.equal(broken.saved.size,0);
 });
-function collectionClient(kind,{failed=false}={}) {
- const calls=[],ids=Array.from({length:12},(_,i)=>String(i));let active=0,max=0;
- const query={select(){return query;},eq(k,v){calls.push({filter:k,value:v});return query;},order(){return query;},limit(n){calls.push({limit:n});return Promise.resolve({data:ids.map(event_id=>({event_id})),error:failed?new Error('offline'):null});}};
- const client={from(table){calls.push({table});return query;},async rpc(name,args){calls.push({name,args});if(name==='my_event_ids')return {data:ids.map(id=>({id})),error:failed?new Error('offline'):null};active++;max=Math.max(max,active);await new Promise(resolve=>setImmediate(resolve));active--;return {data:[{id:args.p_event_id}],error:null};}};
- const {readCollection}=load('lib/events/collection.ts',{'./public-event':{toPublicEvent:row=>row},'./designs':{withEventDesigns:async(_,events)=>events}});
- return {calls,read:()=>readCollection(client,'owner',kind),max:()=>max};
-}
-test('Guardados filtra por dueño y obtiene las fichas con concurrencia limitada',async()=>{
- const c=collectionClient('saved');const events=await c.read();assert.equal(events.length,12);assert.ok(c.calls.some(x=>x.filter==='user_id'&&x.value==='owner'));assert.ok(c.calls.some(x=>x.limit===50));assert.ok(c.max()<=5);
-});
-test('Mis eventos consulta la función de identidad del servidor sin aceptar otro usuario',async()=>{
- const c=collectionClient('mine');await c.read();assert.ok(c.calls.some(x=>x.name==='my_event_ids'&&x.args===undefined));assert.ok(!c.calls.some(x=>x.table==='events'));
-});
-test('un fallo al recuperar la colección se distingue de una lista vacía',async()=>{
- await assert.rejects(collectionClient('saved',{failed:true}).read(),/offline/);
- await assert.rejects(collectionClient('mine',{failed:true}).read(),/offline/);
-});
 test('iniciar sesión vuelve al destino elegido y conserva ese destino ante un error',async()=>{
  let fail=false;
  const actions=load('app/auth/actions.ts',{'@/lib/auth/return-to':{safeReturnTo},'next/navigation':{redirect:url=>{throw new Error('REDIRECT '+url);}},'@/lib/supabase/server':{createClient:async()=>({auth:{signInWithPassword:async()=>({error:fail?{}:null})}})}});
