@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { signOut } from "@/app/auth/actions";
 import { createClient } from "@/lib/supabase/server";
 import { readProfile } from "@/lib/auth/profile";
 import { SiteHeader } from "@/components/site-header";
@@ -18,7 +19,12 @@ export default async function SettingsPage() {
     <div className="site-shell">
       <SiteHeader user={user} active="settings" profile={profile} />
       <main id="capry-content" className="settings-main" tabIndex={-1}>
-        <SettingsForm key={user.id} initial={profile} />
+        <div className="settings-panel">
+          <SettingsForm key={user.id} initial={profile} />
+          <form className="settings-signout" action={signOut}>
+            <button className="settings-text-button" type="submit">Cerrar sesión</button>
+          </form>
+        </div>
       </main>
       <SiteFooter />
     </div>

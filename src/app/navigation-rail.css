@@ -1,3 +1,21 @@
+.sidebar-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  border: 1px solid #c9a4ed70;
+  border-radius: 50%;
+  background: #3b284c;
+  color: #eedaff;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.sidebar-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sidebar-links .sidebar-avatar .capry-icon { width: 15px; height: 15px; }
+.sidebar-links a[aria-current="page"] .sidebar-avatar { border-color: #ead0ff; }
+
 @media (min-width: 701px) {
   .capry-sidebar {
     --rail-expanded: 228px;
@@ -28,6 +46,7 @@
   .capry-sidebar .brand-mark { flex: 0 0 37px; }
   .sidebar-navigation { margin-block: auto; }
   .sidebar-links { gap: 7px; }
+  .sidebar-avatar { margin-inline: -2px; }
   .sidebar-links a,
   .sidebar-navigation > .sidebar-publish {
     position: relative;
@@ -84,8 +103,8 @@
 }
 @media (max-width: 700px) {
   .capry-mobile-header { gap: 8px; padding-inline: 14px; }
-  .mobile-account { width: 142px; flex-basis: 142px; }
   .capry-mobile-header > .sidebar-publish { min-width: 86px; padding-inline: 10px; }
+  .sidebar-avatar { margin-block: -3px; }
   .sidebar-links a { font-size: clamp(.75rem, 3.5vw, .875rem); }
 }
 @media (max-width: 360px) {

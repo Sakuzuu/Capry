@@ -1,9 +1,9 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import { type ReactNode, type MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { Icon } from "./icon";
-import { ProfileCapsule } from "./profile-capsule";
+import { ProfileAvatar } from "./profile-avatar";
 
 function NavigationHint() {
   const { pending } = useLinkStatus();
@@ -11,8 +11,7 @@ function NavigationHint() {
 }
 
 export type SidebarDestination = "home" | "saved" | "mine" | "settings";
-export function Sidebar({ email, nick, avatarUrl, accountId, active = "home", signOutControl }: { email?: string; nick?: string; avatarUrl?: string | null; accountId?: string; active?: SidebarDestination; signOutControl?: ReactNode }) {
-  const profile = <ProfileCapsule email={email} nick={nick} avatarUrl={avatarUrl} accountId={accountId} settingsActive={active === "settings"} signOutControl={signOutControl} />;
+export function Sidebar({ email, nick, avatarUrl, accountId, active = "home" }: { email?: string; nick?: string; avatarUrl?: string | null; accountId?: string; active?: SidebarDestination }) {
   const publishHref = email ? "/?publicar=1#mapa" : "/acceder?next=%2F%3Fpublicar%3D1%23mapa";
   function publish(event: MouseEvent<HTMLAnchorElement>) {
     if (email && window.location.pathname === "/" && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -46,7 +45,8 @@ export function Sidebar({ email, nick, avatarUrl, accountId, active = "home", si
             <Icon name="calendar" /><span className="rail-label">Mis eventos</span><NavigationHint />
           </Link>
           <Link href="/configuracion" prefetch={false} aria-current={active === "settings" ? "page" : undefined}>
-            <Icon name="user" /><span className="rail-label">Perfil</span><NavigationHint />
+            <ProfileAvatar key={accountId ?? "guest"} accountId={accountId} nick={nick} avatarUrl={avatarUrl} />
+            <span className="rail-label">Perfil</span><NavigationHint />
           </Link>
         </nav>
         <Link className="sidebar-publish" href={publishHref} onClick={publish}>
@@ -57,11 +57,9 @@ export function Sidebar({ email, nick, avatarUrl, accountId, active = "home", si
         <p className="sidebar-city"><Icon name="pin" /><span className="rail-label">Quito, Ecuador</span></p>
       </div>
     </aside>
-    <div className="capry-desktop-account">{profile}</div>
     <header className="capry-mobile-header">
       <Link className="mobile-capry-mark" href="/" onClick={home} aria-label="Capry, ir al inicio">{brandMark}</Link>
       <Link className="sidebar-publish" href={publishHref} onClick={publish}><Icon name="plus" />Publicar</Link>
-      <div className="mobile-account">{profile}</div>
     </header>
   </>;
 }

@@ -113,7 +113,7 @@ export function SettingsForm({ initial }: { initial: Profile }) {
             aria-describedby="profile-nick-help"
             autoComplete="nickname"
           />
-          <p id="profile-nick-help">Este nombre aparece en tu cápsula de perfil.</p>
+          <p id="profile-nick-help">Usa entre 2 y 24 caracteres.</p>
         </div>
         <div className="settings-save-row">
           {error && <p className="settings-error" role="alert">{error}</p>}
