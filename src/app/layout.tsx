@@ -11,6 +11,7 @@ import "./publication.css";
 import "./sidebar.css";
 import "./settings.css";
 import "./collections.css";
+import "./navigation-rail.css";
 
 export const metadata: Metadata = {
   title: "Capry | Fiestas en Quito",

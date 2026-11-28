@@ -7,7 +7,9 @@ import { validateNick } from "@/lib/auth/profile-validation";
 type Profile = { userId: string; nick: string; avatarUrl: string | null };
 export function SettingsForm({ initial }: { initial: Profile }) {
   const router = useRouter();
-  const [nick, setNick] = useState(initial.nick), [avatar, setAvatar] = useState(initial.avatarUrl);
+  const [nick, setNick] = useState(initial.nick);
+  const [avatar, setAvatar] = useState(initial.avatarUrl);
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const [file, setFile] = useState<Blob | null>(null), [remove, setRemove] = useState(false), [busy, setBusy] = useState(false), [preparing, setPreparing] = useState(false);
   const [message, setMessage] = useState(""), [error, setError] = useState("");
   const preview = useRef<string | null>(null), epoch = useRef(0);
@@ -51,10 +53,76 @@ export function SettingsForm({ initial }: { initial: Profile }) {
     } catch (cause) { if (epoch.current === current) setError(cause instanceof Error ? cause.message : "No se pudo guardar tu perfil."); }
     finally { if (epoch.current === current) setBusy(false); }
   }
-  return <form className="settings-form" onSubmit={event => void save(event)}>
-    <section className="settings-photo"><div className="settings-avatar" aria-label="Vista previa de la foto">{avatar ? <img src={avatar} alt="Tu foto de perfil" /> : <span>{nick.slice(0, 1).toUpperCase() || <Icon name="user" />}</span>}</div><div><h2>Tu foto</h2><p>Elige una foto que te represente.</p><div className="settings-photo-actions"><label className="settings-photo-picker">{preparing ? "Preparando foto…" : "Cambiar foto"}<input aria-label="Cambiar foto de perfil" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy || preparing} onChange={event => void choose(event.currentTarget)} /></label>{avatar && <button className="settings-text-button" type="button" disabled={busy || preparing} onClick={() => { setAvatar(null); setFile(null); setRemove(true); setMessage(""); }}>Quitar foto</button>}</div><small>JPG, PNG o WebP · Hasta 8 MB</small></div></section>
-    <div className="settings-nick"><label htmlFor="profile-nick">¿Cómo quieres que te llamemos?</label><input id="profile-nick" name="nick" value={nick} onChange={event => { setNick(event.target.value); setMessage(""); }} minLength={2} maxLength={24} required disabled={busy} aria-describedby="profile-nick-help" autoComplete="nickname" /><p id="profile-nick-help">Tu nick aparecerá en la cápsula de tu perfil. Puedes cambiarlo cuando quieras.</p></div>
-    <div className="settings-save-row"><button className="sidebar-publish" type="submit" disabled={busy || preparing}>{busy ? "Guardando…" : "Guardar cambios"}</button><span>Los cambios se aplican al guardar.</span></div>
-    {error && <p className="settings-error" role="alert">{error}</p>}{message && <p className="settings-success" role="status">{message}</p>}
-  </form>;
+  function removePhoto() {
+    if (preview.current) URL.revokeObjectURL(preview.current);
+    preview.current = null;
+    setAvatar(null);
+    setFile(null);
+    setRemove(true);
+    setError("");
+    setMessage("");
+  }
+
+  const displayNick = nick.trim() || initial.nick;
+  return (
+    <form className="settings-form" onSubmit={event => void save(event)}>
+      <header className="settings-identity">
+        <div className="settings-art" aria-hidden="true" />
+        <div className="settings-avatar">
+          {avatar && avatar !== failedAvatar ? (
+            <img src={avatar} alt="Tu foto de perfil" width={108} height={108} onError={() => setFailedAvatar(avatar)} />
+          ) : (
+            <span aria-hidden="true">{Array.from(displayNick)[0]?.toUpperCase() || <Icon name="user" />}</span>
+          )}
+        </div>
+        <p className="settings-label">Mi perfil</p>
+        <h1>{displayNick}</h1>
+        <div className="settings-photo-actions">
+          <label className="settings-photo-picker">
+            <Icon name="upload" />
+            {preparing ? "Preparando foto…" : avatar ? "Cambiar foto" : "Añadir foto"}
+            <input
+              aria-label={avatar ? "Cambiar foto de perfil" : "Añadir foto de perfil"}
+              aria-describedby="profile-photo-help"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={busy || preparing}
+              onChange={event => void choose(event.currentTarget)}
+            />
+          </label>
+          {avatar && <button className="settings-text-button" type="button" disabled={busy || preparing} onClick={removePhoto}>Quitar foto</button>}
+        </div>
+        <small id="profile-photo-help">JPG, PNG o WebP · Hasta 8 MB</small>
+      </header>
+      <section className="settings-editor" aria-labelledby="profile-editor-title">
+        <h2 id="profile-editor-title">Editar perfil</h2>
+        <div className="settings-nick">
+          <div className="settings-field-heading">
+            <label htmlFor="profile-nick">Nombre de perfil</label>
+            <span aria-hidden="true">{nick.length}/24</span>
+          </div>
+          <input
+            id="profile-nick"
+            name="nick"
+            value={nick}
+            onChange={event => { setNick(event.target.value); setMessage(""); setError(""); }}
+            minLength={2}
+            maxLength={24}
+            required
+            disabled={busy}
+            aria-describedby="profile-nick-help"
+            autoComplete="nickname"
+          />
+          <p id="profile-nick-help">Este nombre aparece en tu cápsula de perfil.</p>
+        </div>
+        <div className="settings-save-row">
+          {error && <p className="settings-error" role="alert">{error}</p>}
+          {message && <p className="settings-success" role="status"><Icon name="check" />{message}</p>}
+          <button className="sidebar-publish" type="submit" disabled={busy || preparing}>
+            {busy ? "Guardando…" : "Guardar cambios"}
+          </button>
+        </div>
+      </section>
+    </form>
+  );
 }

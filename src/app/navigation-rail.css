@@ -1,0 +1,97 @@
+@media (min-width: 701px) {
+  .capry-sidebar {
+    --rail-expanded: 228px;
+    --rail-extent: var(--sidebar-width);
+    --rail-label-opacity: 0;
+    --rail-label-offset: -6px;
+    width: var(--rail-extent);
+    padding: 24px 13px 15px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    border-radius: 0 20px 20px 0;
+    background: linear-gradient(174deg, #251b32, #18131f 50%, #19131f);
+    contain: layout paint;
+    transition: width .2s cubic-bezier(.2,.75,.25,1);
+  }
+  .capry-sidebar:has(:focus-visible) {
+    --rail-extent: var(--rail-expanded);
+    --rail-label-opacity: 1;
+    --rail-label-offset: 0px;
+  }
+  .capry-sidebar .sidebar-brand {
+    gap: 15px;
+    margin-bottom: 26px;
+    padding: 0 6px;
+    align-self: stretch;
+    min-height: 44px;
+  }
+  .capry-sidebar .brand-mark { flex: 0 0 37px; }
+  .sidebar-navigation { margin-block: auto; }
+  .sidebar-links { gap: 7px; }
+  .sidebar-links a,
+  .sidebar-navigation > .sidebar-publish {
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 12px;
+    min-height: 49px;
+    overflow: hidden;
+  }
+  .sidebar-links .capry-icon,
+  .sidebar-navigation > .sidebar-publish .capry-icon {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+  }
+  .sidebar-navigation > .sidebar-publish { margin-top: 16px; }
+  .sidebar-navigation > .sidebar-publish:hover { transform: none; }
+  .sidebar-bottom {
+    flex: none;
+    margin-top: 26px;
+    padding-top: 11px;
+    border-top: 1px solid #c7a1f020;
+  }
+  .sidebar-city {
+    min-height: 32px;
+    margin: 0;
+    padding-inline: 15px;
+    gap: 18px;
+  }
+  .sidebar-city .capry-icon { flex: 0 0 18px; width: 18px; height: 18px; }
+  .capry-sidebar .rail-label {
+    flex: none;
+    white-space: nowrap;
+    opacity: var(--rail-label-opacity);
+    transform: translateX(var(--rail-label-offset));
+    transition: opacity .13s ease, transform .2s ease;
+  }
+  .sidebar-links .nav-progress {
+    position: absolute;
+    inset: 6px auto auto 36px;
+    width: 5px;
+    height: 5px;
+    margin: 0;
+  }
+  .capry-sidebar :focus-visible { outline-offset: -3px; }
+}
+@media (min-width: 701px) and (hover: hover) {
+  .capry-sidebar:hover {
+    --rail-extent: var(--rail-expanded);
+    --rail-label-opacity: 1;
+    --rail-label-offset: 0px;
+  }
+}
+@media (max-width: 700px) {
+  .capry-mobile-header { gap: 8px; padding-inline: 14px; }
+  .mobile-account { width: 142px; flex-basis: 142px; }
+  .capry-mobile-header > .sidebar-publish { min-width: 86px; padding-inline: 10px; }
+  .sidebar-links a { font-size: clamp(.75rem, 3.5vw, .875rem); }
+}
+@media (max-width: 360px) {
+  .capry-sidebar { padding-inline: 8px; }
+  .sidebar-links a { padding-inline: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capry-sidebar, .capry-sidebar .rail-label { transition: none; }
+}
